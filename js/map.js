@@ -182,6 +182,7 @@ const Overview = {
   },
   setVB(v) { this.vb = v; this.svg.setAttribute('viewBox', v.map((n) => Math.round(n * 100) / 100).join(' ')); },
   flyTo(rect, pad, ms) {
+    this.manual = false;
     this.cam = { rect, pad };
     const to = this.fit(rect, pad);
     cancelAnimationFrame(this.raf2);
@@ -199,6 +200,23 @@ const Overview = {
       };
       this.raf2 = requestAnimationFrame(tick);
     });
+  },
+  /* Automatic camera moves (guide steps, live journeys) respect a manual zoom / pan:
+     while the part we want to show is still inside the window, the camera stays where the visitor put it. */
+  boundsOfIds(ids, extra) {
+    const pts = (extra || []).slice();
+    ids.forEach((id) => { const [x, y, w, hh] = nodeRect(id); pts.push([x, y], [x + w, y + hh]); });
+    const x0 = Math.min(...pts.map((p) => p[0])), x1 = Math.max(...pts.map((p) => p[0]));
+    const y0 = Math.min(...pts.map((p) => p[1])), y1 = Math.max(...pts.map((p) => p[1]));
+    return [x0 - 12, y0 - 12, x1 - x0 + 24, y1 - y0 + 24];
+  },
+  inView(b) {
+    const [x, y, w, hh] = this.vb, m = Math.min(w, hh) * 0.02;
+    return b[0] >= x + m && b[1] >= y + m && b[0] + b[2] <= x + w - m && b[1] + b[3] <= y + hh - m;
+  },
+  autoCam(rect, pad, ms, bounds) {
+    if (this.manual && this.inView(bounds)) return Promise.resolve();
+    return this.flyTo(rect, pad, ms);
   },
   setLOD(lod, zone) {
     this.svg.dataset.lod = String(lod);
@@ -288,7 +306,7 @@ const Overview = {
       this.setVB([d.vb[0] - dx * d.k, d.vb[1] - dy * d.k, d.vb[2], d.vb[3]]);
     });
     const end = () => {
-      if (d && d.moved) { this.justPanned = true; setTimeout(() => { this.justPanned = false; }, 0); this.cam = { rect: this.vb.slice(), pad: 0 }; svg.classList.remove('panning'); this.autoLOD(); }
+      if (d && d.moved) { this.manual = true; this.justPanned = true; setTimeout(() => { this.justPanned = false; }, 0); this.cam = { rect: this.vb.slice(), pad: 0 }; svg.classList.remove('panning'); this.autoLOD(); }
       d = null;
     };
     svg.addEventListener('pointerup', end); svg.addEventListener('pointercancel', end);
@@ -303,6 +321,7 @@ const Overview = {
     const nw = Math.max(160, Math.min(2400, w / f)), nh = nw * hh / w;
     this.setVB([x + (w - nw) * px, y + (hh - nh) * py, nw, nh]);
     this.cam = { rect: this.vb.slice(), pad: 0 };
+    this.manual = true;
     this.autoLOD();
   },
   /* when the user zooms by hand, reveal the parts once they are big enough to read */
@@ -387,7 +406,7 @@ const Overview = {
     this.setHot({ hl: ids });
     this.freeZone = zone; this.labZone = zone;
     this.setLOD(1, zone);
-    this.flyTo(zoneCam(zone), 24, 750);
+    this.autoCam(zoneCam(zone), 24, 750, this.boundsOfIds(ids));
     this.updateOverlays();
   },
 
@@ -424,6 +443,7 @@ const Overview = {
     this.applyHome();
   },
   applyHome() {
+    this.manual = false;   // an explicit "back to the guide's view"
     this.freeZone = null; this.labZone = null; this.sel = null;
     if (Tour.on) Tour.go(Tour.idx, true);
     else { this.clearJourney(); this.setLOD(0); this.flyTo(FULL, 10, 800); this.updateOverlays(); }
@@ -447,14 +467,14 @@ const Overview = {
     if (slide.step) {
       this.setLOD('j');
       this.showStep(slide.step, animate);
-      this.flyTo(focusRect(slide.step), 0, ms);
+      this.autoCam(focusRect(slide.step), 0, ms, this.boundsOfIds(slide.step.hl || [], slide.step.path));
       this.labZone = null;
     } else {
       this.clearJourney();
       let rect = FULL, pad = 10, zone = null;
       if (slide.cam && slide.cam.startsWith('zone:')) { zone = slide.cam.split(':')[1]; rect = zoneCam(zone); pad = 24; }
       this.setLOD(slide.lod === undefined ? 0 : slide.lod, zone);
-      this.flyTo(rect, pad, ms);
+      this.autoCam(rect, pad, ms, zone ? zoneRect(zone) : [0, 40, 1000, 480]);
       this.labZone = slide.lab || null;
     }
     this.updateOverlays();
