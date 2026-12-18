@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Webアプリ探検地図</title>
+<meta name="claude:search" content="架空の「授業ログ」アプリを題材に、Webアプリの仕組みを操作しながら学べるインタラクティブな模式図です。ブラウザ、Google Apps Script のサーバー、キャッシュやプロパティ、スプレッドシート、ドメイン制限と認証が1枚の地図にまとまり、条件を変えながらリクエストの流れを1手順ずつ追えます。領域を拡大して実験したり、部品をクリックして概念の解説を読んだりもできます。教材、解説図、explorable explanation とも呼べるページです。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=M+PLUS+1+Code:wght@400;500;700&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="#overview">Web<i>アプリ</i>探検地図</a>
+  <nav class="crumbs" id="crumbs" aria-label="現在地"></nav>
+  <button class="btn sm" id="btn-intro" type="button">はじめに</button>
+  <button class="btn sm" id="btn-glossary" type="button">概念図鑑</button>
+</header>
+<main class="layout">
+  <section class="stage" id="stage" aria-label="地図と実験室"></section>
+  <aside class="panel" id="panel" aria-label="解説（クリックした部品の詳細）"></aside>
+</main>
+<script src="js/core.js"></script>
+<script src="js/concepts.js"></script>
+<script src="js/demos.js"></script>
+<script src="js/panel.js"></script>
+<script src="js/domwin.js"></script>
+<script src="js/map.js"></script>
+<script src="js/live.js"></script>
+<script src="js/tour.js"></script>
+<script src="js/zones.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
