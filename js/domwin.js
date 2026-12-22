@@ -4,7 +4,7 @@
    - you can switch CSS / HTML patterns, and the window changes for real
    - tabs show the page, the DOM tree (changed lines are marked) and the design patterns */
 
-const LOGS0 = [{ d: '12/03', n: '発表が楽しい' }, { d: '12/10', n: 'グラフが難しい' }, { d: '12/17', n: '分数が分かった' }];
+const LOGS0 = [{ d: '12/03', n: '発表が楽しい', u: 'mika@school.example' }, { d: '12/10', n: 'グラフが難しい', u: 'ken@school.example' }, { d: '12/17', n: '分数が分かった', u: 'mika@school.example' }];
 
 const UI_OPTS = {
   theme: [['blue', '青'], ['green', '緑'], ['sunset', '夕焼け'], ['dark', 'ダーク']],
@@ -108,7 +108,7 @@ const DomWin = {
     this.title = h('b', { text: 'ブラウザの画面' });
     this.badge = h('span', { class: 'dw-mode' });
     this.tabs = h('div', { class: 'seg sm dw-tabs', role: 'group', 'aria-label': '表示の切り替え' },
-      [['view', '画面'], ['tree', 'DOM'], ['design', 'デザイン']].map(([k, t]) => h('button', { type: 'button', 'data-k': k, text: t, onclick: () => { c.tab = k; this.draw(); } })));
+      [['view', '画面'], ['tree', 'DOM'], ['net', '通信'], ['design', 'デザイン']].map(([k, t]) => h('button', { type: 'button', 'data-k': k, text: t, onclick: () => { c.tab = k; this.draw(); } })));
     this.dot = h('i', { class: 'dw-dot', hidden: true, title: 'DOM が更新された' });
     const btn = (t, label, fn) => h('button', { class: 'dw-b', type: 'button', 'aria-label': label, title: label, text: t, onclick: fn });
     this.minBtn = btn('▾', '小さくたたむ／開く', () => { c.min = !c.min; this.draw(); this.clamp(); });
@@ -208,6 +208,7 @@ const DomWin = {
     let content;
     if (c.tab === 'view') content = this.pageEl(m, u);
     else if (c.tab === 'tree') content = h('div', { class: 'tree' }, ...lines.map((l) => h('div', { class: 'tl' + (this.prev.length && changed.includes(l) ? ' chg' : '') }, h('code', { html: highlightTag(l) }))));
+    else if (c.tab === 'net') content = netView(this);
     else content = h('div', { class: 'design' }, h('p', { class: 'dw-note', text: '選ぶと、画面が実際に変わります。' }), uiPicker(['theme', 'layout', 'shape', 'structure']), codeBlock(this.cssSnippet(u), 'いまの CSS（抜粋）'));
     this.body.replaceChildren(h('div', { class: 'dw-inner', style: { zoom: c.s } }, content));
     this.prev = lines;

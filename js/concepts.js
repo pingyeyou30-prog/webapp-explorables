@@ -164,7 +164,7 @@ const CONCEPTS = [
       { label: 'ブラウザ側（GAS の HTML）', code: 'google.script.run\n  .withSuccessHandler((logs) => render(logs))\n  .withFailureHandler((err) => showError(err.message))\n  .getLogs();' },
       { label: '一般的な書き方（fetch）', code: 'const res = await fetch("/api/logs");\nconst logs = await res.json();\nrender(logs);' },
     ],
-    demo: 'gsr', related: ['api', 'function', 'dom-event'],
+    demo: 'gsr', related: ['api', 'function', 'dom-event', 'devtools'],
   },
   {
     id: 'entry', cat: 'comm', zone: 'server', title: '入口（doGet / doPost）',
@@ -252,7 +252,7 @@ const CONCEPTS = [
       '大量のデータや履歴は向きません。それはシートの役目です。',
     ],
     codes: [{ label: 'GAS', code: 'const props = PropertiesService.getScriptProperties();\nprops.setProperty("MEMBERS", "mika@school.example,ken@school.example");\nconst members = props.getProperty("MEMBERS").split(","); // 登録メンバーの名簿\nprops.deleteProperty("MEMBERS");' }],
-    related: ['cache', 'urlfetch', 'range'],
+    related: ['cache', 'urlfetch', 'range', 'defense'],
   },
   {
     id: 'range', cat: 'store', zone: 'store', title: 'スプレッドシートの読み書き',
@@ -319,7 +319,7 @@ const CONCEPTS = [
       '画面側で入力欄を隠したり、入力を制限したりするだけでは不十分です。登録メンバーかどうかも、入力が正しいかも、必ずサーバー側で判定します。',
     ],
     codes: [{ label: 'GAS', code: 'const visitor = Session.getActiveUser().getEmail(); // 訪問者\nconst runner  = Session.getEffectiveUser().getEmail(); // 実行ユーザー' }],
-    related: ['domain', 'public', 'session'],
+    related: ['domain', 'public', 'session', 'devtools'],
   },
   {
     id: 'public', cat: 'guard', zone: 'access', title: 'ドメイン内限定と完全公開の違い',
@@ -330,7 +330,7 @@ const CONCEPTS = [
       '完全公開（全員）はログイン不要です。誰が使ったかが分からず、URL を知っていれば誰でも呼べます。大量アクセスで制限を使い切られる、データを全部読まれるといった危険があるため、公開してよい情報だけを返し、必要なら自前のトークンなどで守ります。',
       '公開範囲を広げるほど、アクセス制御は自分のコードの責任になります。',
     ],
-    related: ['domain', 'auth', 'session'],
+    related: ['domain', 'auth', 'session', 'devtools'],
   },
   {
     id: 'session', cat: 'guard', zone: 'access', title: 'セッションとトークン（外部サーバーの認証）',
@@ -343,6 +343,58 @@ const CONCEPTS = [
     ],
     codes: [{ label: '外部サーバー（Express）', code: 'app.get("/members", (req, res) => {\n  const token = req.headers.authorization;\n  if (!isValid(token)) {\n    return res.status(401).json({ error: "ログインが必要です" });\n  }\n  res.json({ members: ["mika@school.example"] });\n});' }],
     related: ['auth', 'external', 'api'],
+  },
+  {
+    id: 'devtools', cat: 'guard', zone: 'access', title: 'フロントエンドは丸見え（開発者ツール）',
+    one: 'ブラウザに届いたものは、利用者が開発者ツールで、すべて読めます。画面に出ていないものも含みます。',
+    analogy: '郵便受けに届いた手紙です。受取人は封を開けて、中身を全部読めます。ブラウザは受取人なので、届いたデータはすべて読めます。',
+    body: [
+      '`F12`（Mac は `⌥⌘I`）で開く開発者ツールには、4つの窓があります。Elements は HTML と DOM、Sources は JavaScript と CSS、Network は通信の中身、Application は `localStorage` と Cookie です。',
+      '見えるのは、画面に表示されたものだけではありません。`display: none` で隠した部品、`<!-- コメント -->`、JavaScript の中の定数、通信で届いた JSON のすべて（画面に使わない項目まで）が見えます。',
+      '圧縮（minify）、難読化、Base64 化は、読みにくくするだけです。ブラウザが実行できる形で届く以上、読める形に戻せます。守りにはなりません。',
+      '利用者は、通信を書き換えて、送り直すこともできます。画面の入力制限や、隠したボタンは、サーバーが確かめない限り、意味がありません。',
+      'このページ自体も `F12` で見られます。見えるのはこの教材のコードだけで、秘密は入っていません。',
+    ],
+    demo: 'devtools', related: ['leaks', 'defense', 'auth', 'dom-event'],
+  },
+  {
+    id: 'leaks', cat: 'guard', zone: 'access', title: '漏れやすい3つの例（答え・個人情報・API キー）',
+    one: '画面に出ていなくても、ブラウザに届いた時点で、漏れています。',
+    analogy: '答案を、問題用紙と一緒に配るようなものです。「見ないでね」と書いても、見えるものは見えます。',
+    body: [
+      '**クイズの答え**：正解を JavaScript や JSON に入れて、ブラウザで採点すると、開発者ツールで正解が読めます。採点はサーバーで行い、返すのは「正解か不正解か」だけにします。',
+      '**個人情報**：画面に出す列だけでなく、シートの行をそのまま返すと、他の人のメールアドレスも通信に入ります。必要な項目だけを選んで返します。「誰の依頼か」は、ブラウザに送らせず、サーバーが `Session.getActiveUser()` で確かめます。送らせると、書き換えて、他人になりすませます。',
+      '**API キー**：JavaScript や HTML に書いたキーは、誰でも読めます。公開リポジトリに載せても、履歴に残って漏れます。キーはサーバー側に置き、サーバーが代わりに外部 API を呼びます。',
+    ],
+    codes: [
+      { label: '悪い例：正解をブラウザに送る', code: 'const quiz = [{ q: "日本で一番高い山は？", answer: "富士山" }];\nfunction check(choice) { return choice === quiz[0].answer; }' },
+      { label: '良い例：回答だけを送り、サーバーが採点する', code: '// ブラウザ\ngoogle.script.run.withSuccessHandler(show).checkAnswer(1, choice);\n\n// サーバー（GAS）\nfunction checkAnswer(id, choice) {\n  const answers = JSON.parse(PropertiesService.getScriptProperties().getProperty("ANSWERS"));\n  return { correct: choice === answers[id] }; // 正解そのものは返さない\n}' },
+      { label: '良い例：返す項目を絞る', code: 'function getLogs() {\n  return rows.map((r) => ({ date: r[0], note: r[1] })); // メールアドレス列は返さない\n}' },
+    ],
+    related: ['devtools', 'defense', 'properties', 'urlfetch'],
+  },
+  {
+    id: 'defense', cat: 'guard', zone: 'access', title: '漏らさないためのチェックリスト',
+    one: '「ブラウザに送ったものは、全部見られる」を前提に、設計します。',
+    analogy: '金庫の鍵を、店のカウンターに置かないのと同じです。守りたいものは、お客さんの手が届かない奥に置きます。',
+    body: [
+      '**1. そもそも送らない**：見せたくないデータは、ブラウザに送りません。隠すより、送らないほうが確実です。',
+      '**2. 判定はサーバーで**：採点、権限の確認、金額の計算など、結果を信用する処理は、サーバーで行います。ブラウザからは、材料（回答や入力）だけを送らせます。',
+      '**3. 返す項目を絞る**：シートの行をそのまま返しません。画面に必要な項目だけを選んで返します（最小限の原則）。',
+      '**4. 依頼者は、サーバーで確かめる**：ブラウザから送られた `user` や `isAdmin` は、書き換えられるので、信用しません。',
+      '**5. 秘密は、サーバー側の保管場所へ**：API キーやトークンは、GAS ならプロパティに置きます。コードや HTML に直接書きません。',
+      '**6. コードや履歴に混ぜない**：キーを書いたファイルを、公開リポジトリへコミットしません。`.gitignore` や、秘密のスキャン機能を使います。一度でも公開したキーは、失効させて、作り直します。',
+      '**7. ブラウザに置く公開前提のキー**（地図の表示用など）は、使える Web サイトや API の種類を、発行元の設定で制限します。',
+      '**8. 総当たりを防ぐ**：回答の回数制限、送信の間隔の制限、1回きりのトークンを使います。',
+      '**9. 合言葉の置き場所**：外部サーバーのログインの合言葉は、`HttpOnly` の Cookie にすると、JavaScript から読めなくなります。`localStorage` には、秘密を置きません。',
+      '**10. エラーに内部情報を出さない**：スタックトレース、シートの ID、ファイルの場所などを、利用者に返しません。通信は HTTPS にします。',
+      '**GAS 特有の注意**：公開した関数は、アクセスできる人なら、画面を使わずに直接呼べます。関数の中で権限を確認します（末尾 `_` の関数は非公開です）。スクリプトの編集者には、プロパティの値も見えます。「全員（匿名）」で公開すると、URL を知る誰でも、関数を呼べます。URL のクエリ（`?key=…`）は、履歴やログに残ります。',
+    ],
+    codes: [
+      { label: 'GAS：確認してから、必要な分だけ返す', code: 'function checkAnswer(id, choice) {\n  const me = Session.getActiveUser().getEmail();\n  if (!MEMBERS.includes(me)) throw new Error("登録メンバーではありません");\n  if (tooManyTries_(me, id)) throw new Error("回答の回数が上限です");\n  return { correct: choice === ANSWERS[id] };\n}' },
+      { label: '回数制限の考え方（キャッシュで数える）', code: 'function tooManyTries_(me, id) {\n  const cache = CacheService.getScriptCache();\n  const key = "tries:" + me + ":" + id;\n  const n = Number(cache.get(key) || 0) + 1;\n  cache.put(key, String(n), 600); // 10分\n  return n > 3;\n}' },
+    ],
+    related: ['devtools', 'leaks', 'auth', 'public', 'properties'],
   },
 ];
 

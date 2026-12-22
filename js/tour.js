@@ -16,7 +16,7 @@ function makeSlides(st) {
   S.push({ part: 0, title: 'まず、地図の全体を眺めましょう', cam: 'full', lod: 0,
     text: 'Web アプリは、役割の違う5つの部屋でできています。いまは部屋の名前と役割だけを出しています。次へ進むと、1部屋ずつ拡大して見ていきます。' });
   ZONE_ORDER.forEach((z, i) => S.push({ part: 1, sub: `${i + 1} / 5`, title: ZONE_SLIDES[z].title, text: ZONE_SLIDES[z].text, cam: 'zone:' + z, lod: 1, lab: z,
-    hint: i === 0 ? '白い部品をクリックで解説、地図下の「実験室を開く」で操作できる実験室へ進めます。' : null }));
+    hint: z === 'browser' ? '白い部品をクリックで解説、地図下の「実験室を開く」で操作できる実験室へ進めます。' : z === 'access' ? '注意：ブラウザに届いたものは、答えや個人情報も含めて、開発者ツールで読めます。この部屋の実験室で体験できます。' : null }));
   const steps = buildSteps(st);
   steps.forEach((x, i) => { x.ui = i === 0 ? 'click' : x.dom ? (x.dom === 'added' ? 'ok-added' : 'ok-list') : x.end ? (x.label === '400' ? 'err-400' : 'err-403') : 'wait'; });
   S.push({ part: 2, journeyIntro: true, title: st.op === 'write' ? 'リクエストの旅：感想を保存するとき' : 'リクエストの旅：一覧を更新するとき', cam: 'full', lod: 'j',
@@ -129,6 +129,7 @@ const Tour = {
     if (sl.menu) {
       [['browser', '画面ラボ'], ['temp', '保管の寿命ラボ'], ['store', 'シートの読み書き'], ['server', 'GAS と外部サーバーの比較'], ['access', '通れる？シミュレーター']].forEach(([z, t]) =>
         acts.push(h('button', { class: `btn sm zbtn2 z-${z}`, type: 'button', text: t, onclick: () => Overview.openLab(z) })));
+      acts.push(h('button', { class: 'btn sm zbtn2 z-access', type: 'button', text: '開発者ツールで覗かれるもの', onclick: () => { WX.state.openSection = 'devtools'; Overview.openLab('access'); } }));
       acts.push(h('button', { class: 'btn sm', type: 'button', text: '概念図鑑', onclick: () => Panel.glossary() }));
       acts.push(h('button', { class: 'btn sm primary', type: 'button', text: '自由に探索する', onclick: () => this.setOn(false) }));
     }

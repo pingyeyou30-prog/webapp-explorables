@@ -6,7 +6,7 @@ const TODO = {
   server: ['「違いの一覧」を開いて、項目名をクリックし解説を読む', '「限界を体験する」で、同時アクセス数を 40 以上にする', '処理時間を 360 秒より大きくする'],
   temp: ['① 実行終了 → ② 10分 → ③ 6時間 の順にボタンを押す', '⑥ でユーザーを切り替えて、「本人のみ」の値の見え方を確かめる', 'キャッシュの期限を「6時間」にして、もう一度試す'],
   store: ['セルにカーソルを重ねて、getRange と配列の番号の違いを見る', '「探す（ループ）」で、行を1つずつ調べる様子を見る', '「呼び出し回数」を開いて、行数を 1000 にする'],
-  access: ['初期設定のまま、入口は通れるのに名簿で止まるのを見る', '訪問者を「登録メンバー」に変える', '公開範囲を「全員」にして、注意書きの変化を見る'],
+  access: ['初期設定のまま、入口は通れるのに名簿で止まるのを見る', '訪問者を「登録メンバー」に変える', '「開発者ツールで何が見えるか」を開き、悪い例と良い例を見比べる'],
 };
 function shell(id, title, lead, ...kids) {
   const z = WX.zones[id];
@@ -453,7 +453,9 @@ ZoneViews.access = (root) => {
     section('ドメイン内限定と完全公開の違い', '', h('div', { class: 'scrollx' }, h('table', { class: 'cmp' },
       h('thead', {}, h('tr', {}, h('th', { text: '項目' }), h('th', { class: 'gas', text: 'ドメイン内のみ' }), h('th', { class: 'ext', text: '全員（完全公開）' }))),
       h('tbody', {}, cmp.map(([a, b, c]) => h('tr', {}, h('th', { text: a }), h('td', { text: b }), h('td', { text: c }))))))),
+    h('details', { class: 'card lab', id: 'sec-devtools', open: WX.state.openSection === 'devtools' ? true : null }, h('summary', { text: '開発者ツールで何が見えるか（答え・個人情報・API キー）' }), para('ブラウザに届いたものは、画面に出ていなくても、利用者が開発者ツール（F12）で読めます。悪い例と良い例を、同じ画面で見比べます。', 'muted'), DEMOS.devtools(), conceptChips(['devtools', 'leaks', 'defense'], '詳しい解説')),
     section('画面で隠しても守れない', 'ブラウザに届いた HTML や CSS は、利用者が書き換えられます。守るべき処理は、必ずサーバー側で確認します。', demoBox),
-    conceptChips(['domain', 'auth', 'public', 'session', 'properties', 'if'])));
+    conceptChips(['domain', 'auth', 'public', 'session', 'devtools', 'leaks', 'defense', 'properties'])));
   draw();
+  if (WX.state.openSection === 'devtools') { WX.state.openSection = null; setTimeout(() => { const e = document.getElementById('sec-devtools'); if (e) e.scrollIntoView({ block: 'start' }); }, 60); }
 };

@@ -36,6 +36,14 @@ const Live = {
     this.hideTimer = setTimeout(() => this.hide(), 6500);
   },
 
+  /* the visitor flipped between the leaky and the safe design in the 通信 tab */
+  designNote(secure) {
+    if (this.running) return;
+    this.caption({ meta: 'あなたの操作：設計を切り替え', title: secure ? '良い例：必要な項目だけを返す' : '悪い例：画面に使わない項目まで返す',
+      text: secure ? '画面に必要な `date` と `note` だけを返します。記入者は、サーバーが決めます。' : 'シートの行をそのまま返すと、画面に出さない他人のメールアドレスまで、通信に入ります。開発者ツールの Network で読めます。' });
+    this.hideTimer = setTimeout(() => this.hide(), 8000);
+  },
+
   /* the visitor changed a CSS / HTML pattern */
   uiChanged(group) {
     if (this.running) return;
@@ -52,6 +60,7 @@ const Live = {
     const note = (f.note || '').trim();
     const st = { mode: st0.mode, op, who: st0.liveWho || 'member', input: op === 'write' && !note ? 'bad' : 'ok', cacheHit: !!Sim.cache };
     const tok = ++this.seq;
+    DomWin.lastOp = { op, date: (f.date || '').trim() || '12/24', note, ui: null };
     this.running = true; this.paused = false; this.cancel = false; this.skipFlag = false; this.stepOnce = false;
     Tour.stop();
     DomWin.beginLive(op);
@@ -66,7 +75,7 @@ const Live = {
     for (let i = 0; i < n; i++) {
       if (this.cancel || tok !== this.seq) return;
       const step = steps[i];
-      if (i === n - 1) this.commit(step, f, note);   // the pretend server finishes its work before the last screen update
+      if (i === n - 1) { this.commit(step, f, note); DomWin.lastOp.ui = step.ui; }   // the pretend server finishes its work before the last screen update
       Overview.apply({ step, live: true }, true);
       const last = i === n - 1;
       this.caption({
@@ -89,6 +98,6 @@ const Live = {
   /* apply the pretend server's result */
   commit(step, f, note) {
     if (step.ui === 'ok-list') Sim.cache = Sim.logs.slice();
-    else if (step.ui === 'ok-added') { Sim.logs.unshift({ d: f.date.trim() || '12/24', n: note }); Sim.cache = null; }
+    else if (step.ui === 'ok-added') { Sim.logs.unshift({ d: f.date.trim() || '12/24', n: note, u: 'mika@school.example' }); Sim.cache = null; }
   },
 };

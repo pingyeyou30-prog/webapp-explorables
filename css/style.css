@@ -444,3 +444,26 @@ tr.pitem { background: none; padding: 0; }
 .livecap .lm { font-size: 12px; font-weight: 700; color: var(--accent); } .livecap h3 { font-size: 15px; margin: 1px 0 3px; } .livecap p { margin: 0 0 4px; font-size: 13.5px; line-height: 1.6; }
 .livecap .lb { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 4px; }
 @media (min-width: 981px) { .livecap { max-width: min(540px, calc(100% - 360px)); } }
+
+/* ---------- developer-tools simulator ---------- */
+.leakcode { padding: 6px 0; } .leakcode .ll { display: block; padding: 0 12px; border-left: 3px solid transparent; white-space: pre; } .leakcode .ll code { background: none; padding: 0; font-size: inherit; }
+.leakcode .ll.leak { background: rgba(255, 100, 90, .24); border-left-color: #ff6a5e; }
+.dtsim { display: grid; gap: 10px; }
+.dt-top { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; }
+.dt-grid { display: grid; grid-template-columns: minmax(150px, 220px) minmax(0, 1fr); gap: 12px; align-items: start; }
+@media (max-width: 760px) { .dt-grid { grid-template-columns: minmax(0, 1fr); } }
+.panel .dt-grid { grid-template-columns: minmax(0, 1fr); }
+.dt-cap { font-size: 12px; color: var(--muted); margin-bottom: 4px; }
+.dt-mock { border: 1px solid var(--line); border-radius: 10px; background: #fff; color: #13202b; padding: 10px 12px; display: grid; gap: 4px; font-size: 13px; }
+.dt-fake-btn { justify-self: start; background: #1f5fd6; color: #fff; border-radius: 6px; padding: 1px 10px; font-size: 12px; }
+.dt-tabs { display: flex; gap: 2px; border-bottom: 1px solid var(--line); margin-bottom: 4px; overflow-x: auto; }
+.dt-tabs button { border: 0; background: none; padding: 4px 10px; font-size: 12.5px; cursor: pointer; color: var(--muted); border-bottom: 2px solid transparent; white-space: nowrap; }
+.dt-tabs button[aria-selected="true"] { color: var(--ink); font-weight: 700; border-bottom-color: var(--accent); }
+.dt-tabs button i { font-style: normal; color: var(--bad); margin-left: 4px; font-size: 10px; }
+.dt-found { border-radius: 10px; padding: 6px 14px 8px; border-left: 5px solid; } .dt-found ul { margin: 2px 0 0; padding-left: 18px; font-size: 14px; }
+.dt-found.bad { border-color: var(--bad); background: color-mix(in srgb, var(--bad) 8%, var(--surface)); } .dt-found.good { border-color: var(--ok); background: color-mix(in srgb, var(--ok) 8%, var(--surface)); }
+.dt-hint, .dt-caveat { font-size: 13.5px; margin: 0; color: var(--muted); } .dt-caveat { border-left: 3px solid var(--warn); padding-left: 10px; color: var(--ink); }
+.nethead { display: flex; align-items: center; gap: 8px; font-size: 12px; margin-bottom: 4px; }
+.dw-note.warn { color: var(--bad); font-weight: 700; } .dw-note.ok { color: var(--ok); font-weight: 700; }
+.design .codefig figcaption { font-size: 11.5px; }
+.dw-body .leakcode .ll { white-space: pre-wrap; overflow-wrap: anywhere; }
